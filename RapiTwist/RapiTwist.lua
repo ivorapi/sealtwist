@@ -186,8 +186,6 @@ local function waitCaption(parent, seal, count)
 end
 
 local function sealView(frame, active, nextSeal, count, color, swapColor)
-    -- Bind to the seal itself so refreshes and early removals follow the client.
-    frame:SetDurationText(caption(frame, "", LIGHT, -8), {})
     local echo = seals[active].echo
     if not echo then
         arcSegment(frame, 1, 1, color, .4)
@@ -530,35 +528,9 @@ local function makeLauncher()
     launcher:SetScript("OnShow", placeLauncher)
 end
 
-local function syncSequence(name)
-    if InCombatLockdown() then say("Update the macro outside combat.") return end
-    local index = GetMacroIndexByName(name)
-    if not index or index == 0 then say("Macro not found: " .. name) return end
-    local _, _, body = GetMacroInfo(index)
-    local first = C_Spell.GetSpellName(seals[db.firstSeal].ranks[1])
-    local second = C_Spell.GetSpellName(seals[db.secondSeal].ranks[1])
-    if not first or not second or not body then say("Could not resolve the macro or seal names.") return end
-    local pair = first .. ", " .. second
-    local original = "#showtooltip\n/castsequence " .. pair
-    local updated = "#showtooltip\n/castsequence reset=30/shift " .. pair
-    local current = body:gsub("\r\n", "\n"):gsub("%s+$", "")
-    if current == updated then say("The seal sequence already has its reset.") return end
-    if current ~= original then
-        say("Custom macro left intact. Add reset=30/shift after /castsequence in the macro editor.")
-        return
-    end
-    EditMacro(index, nil, nil, updated)
-    say("Sequence updated: 30 seconds of inactivity or Shift to restart.")
-end
-
 local function command(message)
     if not root then return end
     local cmd, arg = (message or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
-    if cmd == "sync" then
-        local name = message:match("^%s*%S+%s+(.-)%s*$")
-        syncSequence(name or "Seals")
-        return
-    end
     if cmd == "desbloquear" or cmd == "unlock" then beginMove() return end
     if cmd == "fijar" or cmd == "lock" then finishMove() return end
     if cmd == "glow" then
@@ -588,7 +560,7 @@ local function command(message)
         position()
         placeLauncher()
     elseif cmd == "diagnostico" or cmd == "debug" then
-        say("1.7.1 · " .. (nativeError or "Native aura tracker available."))
+        say("1.7.2 · " .. (nativeError or "Native aura tracker available."))
     else togglePanel() return end
     refresh()
 end

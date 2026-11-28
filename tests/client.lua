@@ -73,7 +73,6 @@ function M:RegisterEvent(ev) self.events[ev]=true end
 function M:StartMoving() self.moving=true end
 function M:StopMovingOrSizing() self.moving=false end
 function M:SetApplicationBar(b,options) self.bar,self.options=b,options end
-function M:SetDurationText(label) self.durationLabel=label end
 function M:SetDurationBar(b) self.duration=b end
 C_StringUtil = {CreateNumericRuleFormatter=function()
     return {SetBreakpoints=function(self,rules) self.rules=rules end}

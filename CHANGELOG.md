@@ -1,7 +1,7 @@
 # Changelog
 
-## 1.7.1
-Display the active seal duration and add an opt-in inactivity and Shift reset for the two-seal macro.
+## 1.7.2
+Restore the 1.7.0 HUD and remove the duration display and macro editing command introduced in 1.7.1. Document the combat-conditional macro.
 
 ## 1.7.0
 Add a positionable, click-through swap glow for the action bar.
