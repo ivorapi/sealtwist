@@ -1,4 +1,4 @@
-RapiTwist 1.6.8 for WoW Forever (interface 16001)
+RapiTwist 1.7.0 for WoW Forever (interface 16001)
 
 Left-click the minimap button or type /rapitwist to open settings.
 Click First or Second's seal name to cycle through the seals. Picking the
@@ -26,3 +26,5 @@ Use Size and Opacity to adjust the display.
 /st hide or /st show    Hide or show the tracker.
 /st reset               Restore appearance, visibility and position defaults.
 /st debug               Print version and tracker status.
+
+Outside combat, hover the center of the macro button and enter /st glow. A click-through glow marks this position only when the active seal reaches its echo goal. Repeat after moving the button. Use /st glow off to remove it.

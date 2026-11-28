@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.0
+Add a positionable, click-through swap glow for the action bar.
+
 ## 1.6.8
 Invert the swap colors: mint green to discharge and coral to return.
 
