@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.1
+Display the active seal duration and add an opt-in inactivity and Shift reset for the two-seal macro.
+
 ## 1.7.0
 Add a positionable, click-through swap glow for the action bar.
 

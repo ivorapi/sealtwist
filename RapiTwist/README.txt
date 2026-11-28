@@ -1,4 +1,4 @@
-RapiTwist 1.7.0 for WoW Forever (interface 16001)
+RapiTwist 1.7.1 for WoW Forever (interface 16001)
 
 Left-click the minimap button or type /rapitwist to open settings.
 Click First or Second's seal name to cycle through the seals. Picking the
@@ -28,3 +28,5 @@ Use Size and Opacity to adjust the display.
 /st debug               Print version and tracker status.
 
 Outside combat, hover the center of the macro button and enter /st glow. A click-through glow marks this position only when the active seal reaches its echo goal. Repeat after moving the button. Use /st glow off to remove it.
+
+The HUD displays the remaining duration of the active seal. Outside combat, /st sync Seals updates the plain two-seal macro named Seals in place. The sequence restarts after 30 seconds without pressing the macro. Hold Shift while pressing it to restart early, provided the modified key is available. The macro timeout is independent of the aura timer.

@@ -14,6 +14,7 @@ for _, tracker in ipairs({ord, right}) do
         assert(b > r and b > g and ((g > r) == (tracker == ord)), "Incorrect earned echo color")
     end
 end
+assert(outer.slots.firstSeal.durationLabel and outer.slots.secondSeal.durationLabel)
 local function hasHit(group)
     for _,slot in ipairs(group.groups) do
         for _,region in ipairs(slot.children) do
@@ -109,6 +110,17 @@ click(withText(panel,"Move tracker")); assert(visible(handle)); click(handle,"Ri
 assert(not root.shown)
 combat=true; send("PLAYER_REGEN_DISABLED"); assert(root.shown)
 local cmd=SlashCmdList.RAPITWIST
+local original="#showtooltip\n/castsequence Seal of Command, Seal of Righteousness"
+local macro, edits=original,0
+function GetMacroIndexByName(name) return name=="Seals" and 1 or 0 end
+function GetMacroInfo() return "Seals",134400,macro end
+function C_Spell.GetSpellName(id) return id==20375 and "Seal of Command" or "Seal of Righteousness" end
+function EditMacro(i,name,icon,body) assert(i==1 and not name and not icon); macro=body; edits=edits+1 end
+cmd("sync Seals"); assert(edits==0)
+combat=false
+cmd("sync Seals"); cmd("sync"); assert(edits==1 and macro==original:gsub("castsequence ", "castsequence reset=30/shift "))
+macro=original.."\n/say Custom"; cmd("sync"); assert(edits==1)
+combat=true
 cmd("ocultar"); assert(not root.shown and visible(mini))
 cmd("siempre"); assert(root.shown)
 cmd("escala 100"); assert(db.scale==1)
