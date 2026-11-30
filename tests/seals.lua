@@ -120,22 +120,6 @@ mini.scripts.OnMouseDown(); click(mini); assert(panel.shown)
 click(withText(panel,"Reset position")); assert(db.x==0 and db.y==-55)
 cmd("reset"); assert(db.angle==220 and db.alpha==1 and db.scale==1)
 combat=false; send("PLAYER_REGEN_ENABLED")
-cmd("glow")
-local glow=RapiTwistButtonGlow
-assert(glow and glow.mouse==false and db.glowEnabled)
-local first,second=containers[#containers-1].slots.glow,containers[#containers].slots.glow
-for n=0,3 do
-    auras({[20375]=0,[1311703]=n})
-    assert(visible(first.children[1])==(n==3))
-    assert(not visible(second.children[1]))
-end
-auras({[21084]=0,[1311703]=3})
-assert(not visible(first.children[1]) and not visible(second.children[1]))
-auras({[21084]=0,[1311704]=0})
-assert(visible(second.children[1]))
-assert(first.children[1].children[1].tint[2]==1 and second.children[1].children[1].tint[1]==1)
-cmd("glow off")
-assert(not visible(second.children[1]))
 click(withText(panel,"Command"))
 assert(db.firstSeal=="Command" and db.secondSeal=="Righteousness")
 click(withText(panel,"3 / 3"))

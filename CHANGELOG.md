@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.3
+Remove the action bar glow and its positioning command.
+
 ## 1.7.2
 Restore the 1.7.0 HUD and remove the duration display and macro editing command introduced in 1.7.1. Document the combat-conditional macro.
 

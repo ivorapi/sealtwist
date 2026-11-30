@@ -17,9 +17,8 @@ local GOLD, BLUE, INK, LIGHT = {1, .79, .40}, {.58, .85, 1}, {.048, .044, .052},
 local CYAN, VIOLET = {.22, .84, 1}, {.72, .44, 1}
 local EMPTY = {.42, .50, .58}
 local CORAL, MINT = {1, .53, .46}, {.32, 1, .63}
-local defaults = {x = 0, y = -55, scale = 1, alpha = 1, angle = 220, combatOnly = false, hidden = false, glowEnabled = false, glowX = 0, glowY = 0}
+local defaults = {x = 0, y = -55, scale = 1, alpha = 1, angle = 220, combatOnly = false, hidden = false}
 local db, root, live, handle, panel, launcher, refreshPanel, nativeError
-local buttonGlow
 local editing, dragging = false, false
 
 local function bounded(value, lo, hi)
@@ -225,47 +224,16 @@ local function sealView(frame, active, nextSeal, count, color, swapColor)
     c:SetEnabled(true)
 end
 
-local function buildTracker(parent, draw)
+local function buildTracker()
     local firstIsBuilder = db.firstCount >= db.secondCount
-    local c = nativeContainer(parent)
+    local c = nativeContainer(live)
     slot(c, "firstSeal", seals[db.firstSeal].ranks, function(f)
-        draw(f, db.firstSeal, db.secondSeal, db.firstCount, CYAN, firstIsBuilder and MINT or CORAL)
+        sealView(f, db.firstSeal, db.secondSeal, db.firstCount, CYAN, firstIsBuilder and MINT or CORAL)
     end)
     slot(c, "secondSeal", seals[db.secondSeal].ranks, function(f)
-        draw(f, db.secondSeal, db.firstSeal, db.secondCount, VIOLET, firstIsBuilder and CORAL or MINT)
+        sealView(f, db.secondSeal, db.firstSeal, db.secondCount, VIOLET, firstIsBuilder and CORAL or MINT)
     end)
     c:SetEnabled(true)
-end
-
--- Keep the glow on its own click-through frame, independent of secure action buttons.
-local function drawButtonGlow(frame, active, nextSeal, count, color, swapColor)
-    local echo = seals[active].echo
-    if not echo then return end
-    local c = nativeContainer(frame)
-    slot(c, "glow", {echo}, function(f)
-        local b = echoBar(f)
-        local border = b:CreateTexture(nil, "OVERLAY")
-        border:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
-        border:SetPoint("TOPLEFT", b, "TOPLEFT", -15, 15)
-        border:SetSize(66, 66)
-        border:SetVertexColor(unpack(swapColor))
-        border:SetBlendMode("ADD")
-        threshold(f, b, count)
-    end)
-    c:SetEnabled(true)
-end
-
-local function placeGlow()
-    if not db.glowEnabled then return end
-    if not buttonGlow then
-        buttonGlow = CreateFrame("Frame", "RapiTwistButtonGlow", UIParent)
-        buttonGlow:SetSize(36, 36)
-        buttonGlow:SetFrameStrata("HIGH")
-        buttonGlow:EnableMouse(false)
-        buildTracker(buttonGlow, drawButtonGlow)
-    end
-    buttonGlow:ClearAllPoints()
-    buttonGlow:SetPoint("CENTER", UIParent, "CENTER", db.glowX, db.glowY)
 end
 
 local function position()
@@ -279,10 +247,6 @@ local function refresh()
     live:SetShown(not editing and not nativeError)
     live:SetAlpha(db.alpha)
     handle:SetShown(editing)
-    if buttonGlow then
-        buttonGlow:SetShown(db.glowEnabled and not editing and not db.hidden and (not db.combatOnly or InCombatLockdown()))
-        buttonGlow:SetAlpha(db.alpha)
-    end
     if refreshPanel then refreshPanel() end
 end
 
@@ -320,7 +284,7 @@ local function makeHud()
     live:SetAllPoints()
     live:EnableMouse(false)
     -- There is intentionally no idle backdrop. Only an actual seal paints a HUD.
-    local ok, err = pcall(buildTracker, live, sealView)
+    local ok, err = pcall(buildTracker)
     if not ok then
         nativeError = tostring(err)
         say("Aura tracking failed to load. Use /st debug for details.")
@@ -520,7 +484,6 @@ local function makeLauncher()
         tip:AddLine("Left-click for seals and appearance.", 1, .92, .78)
         tip:AddLine("Right-click to move the tracker.", 1, .92, .78)
         tip:AddLine("Drag to move this minimap button.", .78, .76, .73)
-        tip:AddLine("/st glow places a swap glow at the cursor.", .78, .76, .73)
         tip:Show()
     end)
     launcher:SetScript("OnLeave", function() tip:Hide() end)
@@ -533,20 +496,7 @@ local function command(message)
     local cmd, arg = (message or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     if cmd == "desbloquear" or cmd == "unlock" then beginMove() return end
     if cmd == "fijar" or cmd == "lock" then finishMove() return end
-    if cmd == "glow" then
-        if InCombatLockdown() then say("Set the button glow outside combat.") return end
-        if arg == "off" then
-            db.glowEnabled = false
-        elseif arg == "" then
-            local x, y = GetCursorPosition()
-            local cx, cy = UIParent:GetCenter()
-            local scale = UIParent:GetEffectiveScale()
-            db.glowX, db.glowY = x / scale - cx, y / scale - cy
-            db.glowEnabled = true
-            placeGlow()
-            say("Swap glow placed at the cursor.")
-        else say("Use /st glow or /st glow off.") return end
-    elseif cmd == "ocultar" or cmd == "hide" then db.hidden = true
+    if cmd == "ocultar" or cmd == "hide" then db.hidden = true
     elseif cmd == "mostrar" or cmd == "show" then db.hidden = false
     elseif cmd == "combat" or cmd == "combate" then db.combatOnly = true
     elseif cmd == "always" or cmd == "siempre" then db.combatOnly, db.hidden = false, false
@@ -560,7 +510,7 @@ local function command(message)
         position()
         placeLauncher()
     elseif cmd == "diagnostico" or cmd == "debug" then
-        say("1.7.2 · " .. (nativeError or "Native aura tracker available."))
+        say("1.7.3 · " .. (nativeError or "Native aura tracker available."))
     else togglePanel() return end
     refresh()
 end
@@ -580,7 +530,6 @@ events:SetScript("OnEvent", function(_, event, name)
         makeHud()
         makePanel()
         makeLauncher()
-        placeGlow()
         refresh()
     elseif root then
         if editing then finishMove() else refresh() end

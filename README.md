@@ -12,7 +12,7 @@ Command, Righteousness, Fury, Justice, Light and Wisdom use the player's native 
 
 ## Installation
 
-Download [RapiTwist-1.7.2.zip](https://github.com/ivorapi/sealtwist/releases/download/v1.7.2/RapiTwist-1.7.2.zip). Extract the `RapiTwist` folder into `World of Warcraft/_forever_/Interface/AddOns/`. Enable RapiTwist in the addon list. Use `/reload` after updating from 1.3.0.
+Download [RapiTwist-1.7.3.zip](https://github.com/ivorapi/sealtwist/releases/download/v1.7.3/RapiTwist-1.7.3.zip). Extract the `RapiTwist` folder into `World of Warcraft/_forever_/Interface/AddOns/`. Enable RapiTwist in the addon list. Use `/reload` after updating from 1.3.0.
 
 When upgrading from SealTwist Visual 1.2.x, close WoW and move the old `SealTwistVisual` addon folder out of `Interface/AddOns`. To keep its settings, copy `WTF/Account/<account>/SavedVariables/SealTwistVisual.lua` to `RapiTwist.lua` in the same directory and rename the initial variable from `SealTwistVisualDB` to `RapiTwistDB`. Keep your existing RapiTwist settings file if present.
 
@@ -32,7 +32,6 @@ pwsh -File scripts/package.ps1
 
 The installable ZIP is written to `dist/`. [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
-Outside combat, hover the center of the macro button and enter /st glow. A click-through glow marks this position only when the active seal reaches its echo goal. Repeat after moving the button. Use /st glow off to remove it.
 
 For Command before a pull and the 3-to-1 twist during combat, use this macro. Enter combat with Command active, then press on each SWAP. Leaving combat resets the combat sequence.
 
