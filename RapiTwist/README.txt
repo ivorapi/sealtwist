@@ -1,4 +1,4 @@
-RapiTwist 1.7.3 for WoW Forever (interface 16001)
+RapiTwist 1.7.4 for WoW Forever (interface 16001)
 
 Left-click the minimap button or type /rapitwist to open settings.
 Click First or Second's seal name to cycle through the seals. Picking the
@@ -26,3 +26,5 @@ Use Size and Opacity to adjust the display.
 /st hide or /st show    Hide or show the tracker.
 /st reset               Restore appearance, visibility and position defaults.
 /st debug               Print version and tracker status.
+
+Outside combat, use the minimap menu power button or /st off and /st on. Each change reloads the UI. When off, RapiTwist skips aura tracking and keeps its minimap settings available.

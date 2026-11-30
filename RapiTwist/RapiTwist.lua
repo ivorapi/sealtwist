@@ -243,7 +243,7 @@ local function position()
 end
 
 local function refresh()
-    root:SetShown(editing or (not db.hidden and (not db.combatOnly or InCombatLockdown())))
+    root:SetShown(not db.disabled and (editing or (not db.hidden and (not db.combatOnly or InCombatLockdown()))))
     live:SetShown(not editing and not nativeError)
     live:SetAlpha(db.alpha)
     handle:SetShown(editing)
@@ -266,6 +266,7 @@ local function finishMove()
 end
 
 local function beginMove()
+    if db.disabled then return end
     if InCombatLockdown() then say("Move the tracker after combat.") return end
     panel:Hide()
     editing = true
@@ -284,10 +285,12 @@ local function makeHud()
     live:SetAllPoints()
     live:EnableMouse(false)
     -- There is intentionally no idle backdrop. Only an actual seal paints a HUD.
-    local ok, err = pcall(buildTracker)
-    if not ok then
-        nativeError = tostring(err)
-        say("Aura tracking failed to load. Use /st debug for details.")
+    if not db.disabled then
+        local ok, err = pcall(buildTracker)
+        if not ok then
+            nativeError = tostring(err)
+            say("Aura tracking failed to load. Use /st debug for details.")
+        end
     end
     handle = CreateFrame("Button", nil, root)
     handle:SetAllPoints()
@@ -319,14 +322,22 @@ local function setScale(value)
     position()
 end
 
+local function setPower(enabled)
+    if enabled == (not db.disabled) then return end
+    if InCombatLockdown() then say("Change addon power after combat.") return end
+    db.disabled = not enabled
+    local reload = C_UI and C_UI.Reload or ReloadUI
+    reload()
+end
+
 local function makePanel()
     panel = CreateFrame("Frame", "RapiTwistOptions", UIParent)
-    panel:SetSize(266, 369)
+    panel:SetSize(266, 401)
     panel:SetFrameStrata("DIALOG")
     panel:SetPoint("TOPRIGHT", Minimap, "BOTTOMRIGHT", 0, -16)
     panel:SetClampedToScreen(true)
     panel:EnableMouse(true)
-    rect(panel, "BACKGROUND", 0, 0, 266, 369, INK, .98)
+    rect(panel, "BACKGROUND", 0, 0, 266, 401, INK, .98)
     label(panel, "RapiTwist", 15, 12, 18, GOLD)
     rect(panel, "BORDER", 15, 38, 236, 1, {.42, .34, .21})
     local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
@@ -405,7 +416,10 @@ local function makePanel()
         local reload = C_UI and C_UI.Reload or ReloadUI
         reload()
     end)
+    local power = button(panel, "", 15, 365, 236, function() setPower(db.disabled == true) end)
     refreshPanel = function()
+        power:SetText(db.disabled and "Turn addon on (reload UI)" or "Turn addon off (reload UI)")
+        power:SetEnabled(not InCombatLockdown())
         firstRow()
         secondRow()
         local changed = draft.firstSeal ~= db.firstSeal or draft.secondSeal ~= db.secondSeal
@@ -415,7 +429,7 @@ local function makePanel()
         opacity:SetText(("%d%%"):format(math.floor(db.alpha * 100 + .5)))
         combat:SetText(db.combatOnly and "Show in combat only" or "Show with an active seal")
         visibility:SetText(db.hidden and "Tracker hidden · Show" or "Tracker visible · Hide")
-        move:SetEnabled(not InCombatLockdown())
+        move:SetEnabled(not db.disabled and not InCombatLockdown())
         hint:SetText(InCombatLockdown() and "Move the tracker after combat." or "Drop the tracker to save its position.")
     end
     panel:Hide()
@@ -494,6 +508,8 @@ end
 local function command(message)
     if not root then return end
     local cmd, arg = (message or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
+    if cmd == "off" or cmd == "apagar" then setPower(false) return end
+    if cmd == "on" or cmd == "encender" then setPower(true) return end
     if cmd == "desbloquear" or cmd == "unlock" then beginMove() return end
     if cmd == "fijar" or cmd == "lock" then finishMove() return end
     if cmd == "ocultar" or cmd == "hide" then db.hidden = true
@@ -510,7 +526,7 @@ local function command(message)
         position()
         placeLauncher()
     elseif cmd == "diagnostico" or cmd == "debug" then
-        say("1.7.3 · " .. (nativeError or "Native aura tracker available."))
+        say("1.7.4 · " .. (db.disabled and "Addon off." or nativeError or "Native aura tracker available."))
     else togglePanel() return end
     refresh()
 end

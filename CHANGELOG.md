@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.4
+Add a persistent power switch in the minimap settings. Turning the addon off skips initialization of all aura trackers.
+
 ## 1.7.3
 Remove the action bar glow and its positioning command.
 
